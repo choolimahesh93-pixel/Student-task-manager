@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+ENV/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local environment & database files
+.env
+.env.*
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# macOS & IDEs
+.DS_Store
+.vscode/
+.idea/

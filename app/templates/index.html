@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <div>
+                <span class="eyebrow">DevOps CI/CD Demo</span>
+                <h1>Student Task Manager</h1>
+                <p class="subtitle">Organize study goals, assignments, and daily tasks.</p>
+            </div>
+            <a class="health-pill" href="{{ url_for('main.health') }}" target="_blank" rel="noopener">
+                <span class="dot"></span>
+                Health Check
+            </a>
+        </header>
+
+        <section class="stats" aria-label="Task summary">
+            <div class="stat-card">
+                <span class="stat-label">Total</span>
+                <strong class="stat-value">{{ total_count }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Pending</span>
+                <strong class="stat-value stat-pending">{{ pending_count }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Completed</span>
+                <strong class="stat-value stat-done">{{ completed_count }}</strong>
+            </div>
+        </section>
+
+        {% if error_message %}
+            <div class="alert alert-error" role="alert">
+                {{ error_message }}
+            </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="card">
+            <form action="{{ url_for('main.add_task') }}" method="post" class="task-form" novalidate>
+                <label for="task-title" class="sr-only">New task title</label>
+                <input
+                    id="task-title"
+                    type="text"
+                    name="title"
+                    maxlength="200"
+                    placeholder="e.g., Complete DevOps lab assignment"
+                    autocomplete="off"
+                >
+                <button type="submit" class="btn btn-primary">Add Task</button>
+            </form>
+        </section>
+
+        <section class="card task-list-card">
+            <div class="card-header">
+                <h2>Your Tasks</h2>
+                <span class="task-count">{{ total_count }} item{% if total_count != 1 %}s{% endif %}</span>
+            </div>
+
+            {% if tasks %}
+                <ul class="task-list">
+                    {% for task in tasks %}
+                        <li class="task-item {% if task.completed %}is-completed{% endif %}">
+                            <div class="task-main">
+                                <form action="{{ url_for('main.toggle_task_route', task_id=task.id) }}" method="post">
+                                    <button
+                                        type="submit"
+                                        class="toggle-btn {% if task.completed %}checked{% endif %}"
+                                        aria-label="Toggle task {{ task.title }}"
+                                        title="{% if task.completed %}Mark as pending{% else %}Mark as completed{% endif %}"
+                                    >
+                                        {% if task.completed %}&#10003;{% endif %}
+                                    </button>
+                                </form>
+                                <div class="task-details">
+                                    <span class="task-title">{{ task.title }}</span>
+                                    <span class="task-meta">
+                                        <span class="badge {% if task.completed %}badge-done{% else %}badge-pending{% endif %}">
+                                            {% if task.completed %}Completed{% else %}Pending{% endif %}
+                                        </span>
+                                        <span class="timestamp">Added {{ task.created_at }} UTC</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <form action="{{ url_for('main.delete_task_route', task_id=task.id) }}" method="post">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <p>No tasks yet. Add your first study task above to get started.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <footer class="footer">
+            <p>Flask + SQLite + Docker + Jenkins &middot; <a href="{{ url_for('main.health') }}">/health</a></p>
+        </footer>
+    </main>
+</body>
+</html>
