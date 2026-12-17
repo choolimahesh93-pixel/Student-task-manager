@@ -24,4 +24,4 @@ def app(db_path):
 @pytest.fixture
 def client(app):
     """Provide a Flask test client."""
-    return app.test_client()
+    return app.test_client
